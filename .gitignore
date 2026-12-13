@@ -1,0 +1,19 @@
+# ---- Unreal build output (regenerated on your PC) ----
+Binaries/
+Intermediate/
+Saved/
+DerivedDataCache/
+
+# ---- Visual Studio / Rider ----
+.vs/
+.idea/
+*.sln
+*.VC.db
+*.opensdf
+*.sdf
+*.suo
+*.code-workspace
+
+# ---- OS ----
+Thumbs.db
+.DS_Store
