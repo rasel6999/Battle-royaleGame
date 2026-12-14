@@ -1,5 +1,8 @@
 #include "BRPickup.h"
 
+#include "AbilitySystemComponent.h"
+#include "AbilitySystemGlobals.h"
+#include "BRAudio.h"
 #include "BRItemData.h"
 #include "Components/SphereComponent.h"
 #include "Components/StaticMeshComponent.h"
@@ -75,15 +78,37 @@ bool ABRPickup::TryPickup(APawn* Pawn)
 	}
 
 	bTaken = true;
+	MulticastPlayPickupSound();
 	Destroy();
 	return true;
 }
 
 bool ABRPickup::GiveToPawn_Implementation(APawn* Pawn)
 {
-	// No inventory hooked up yet: do nothing so the item stays on the ground
-	UE_LOG(LogTemp, Warning, TEXT("%s: override GiveToPawn in Blueprint to add the item to the inventory."), *GetName());
+	// Effect items (heal, armor) work without any Blueprint
+	UAbilitySystemComponent* ASC = UAbilitySystemGlobals::GetAbilitySystemComponentFromActor(Pawn);
+	if (ItemData && ItemData->PickupEffect && ASC)
+	{
+		FGameplayEffectSpecHandle Spec = ASC->MakeOutgoingSpec(ItemData->PickupEffect, 1.f, ASC->MakeEffectContext());
+		if (Spec.IsValid())
+		{
+			if (ItemData->PickupSetByCallerTag.IsValid())
+			{
+				Spec.Data->SetSetByCallerMagnitude(ItemData->PickupSetByCallerTag, GetAmount());
+			}
+			ASC->ApplyGameplayEffectSpecToSelf(*Spec.Data.Get());
+			return true;
+		}
+	}
+
+	// Nothing hooked up yet: leave the item on the ground
+	UE_LOG(LogTemp, Warning, TEXT("%s: set a PickupEffect in the item data, or override GiveToPawn in Blueprint."), *GetName());
 	return false;
+}
+
+void ABRPickup::MulticastPlayPickupSound_Implementation()
+{
+	BRAudio::PlayAt(this, BRAudio::Pickup, GetActorLocation());
 }
 
 int32 ABRPickup::GetAmount() const

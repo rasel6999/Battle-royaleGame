@@ -5,6 +5,7 @@
 #include "BRTypes.h"
 #include "BRMatchManager.generated.h"
 
+class ABRDropPlane;
 class ABRSafeZone;
 class AController;
 class APawn;
@@ -43,6 +44,10 @@ public:
 	// Seconds after the drop before the zone starts
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "BR|Match", meta = (ClampMin = "0"))
 	float DropDuration = 30.f;
+
+	// Plane that flies over during the drop (looks + sound). Empty = no plane.
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "BR|Match")
+	TSubclassOf<ABRDropPlane> DropPlaneClass;
 
 	// ---- Config: elimination ----
 

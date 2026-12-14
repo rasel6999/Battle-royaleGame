@@ -1,5 +1,6 @@
 #include "BRMatchManager.h"
 
+#include "BRDropPlane.h"
 #include "BRGlideComponent.h"
 #include "BRLootPoint.h"
 #include "BRSafeZone.h"
@@ -25,6 +26,8 @@ ABRMatchManager::ABRMatchManager()
 	SetReplicatingMovement(false);
 
 	RootComponent = CreateDefaultSubobject<USceneComponent>(TEXT("Root"));
+
+	DropPlaneClass = ABRDropPlane::StaticClass();
 }
 
 void ABRMatchManager::BeginPlay()
@@ -111,6 +114,17 @@ void ABRMatchManager::StartMatch()
 
 	SetAliveCount(AlivePlayers.Num());
 	SetPhase(EBRMatchPhase::Dropping);
+
+	// Plane flies over while everyone glides down
+	if (DropPlaneClass)
+	{
+		const FVector Center = SafeZone ? SafeZone->GetCurrentCenter() : GetActorLocation();
+		const float Radius = SafeZone ? SafeZone->GetCurrentRadius() : 10000.f;
+		if (ABRDropPlane* Plane = GetWorld()->SpawnActor<ABRDropPlane>(DropPlaneClass, FTransform(Center)))
+		{
+			Plane->StartFlight(Center, Radius, DropHeight + 1500.f, DropDuration);
+		}
+	}
 
 	GetWorldTimerManager().SetTimer(PhaseTimer, this, &ABRMatchManager::BeginInProgress, FMath::Max(DropDuration, 0.01f), false);
 }
@@ -249,10 +263,15 @@ void ABRMatchManager::DropPawn(APawn* Pawn)
 
 	Pawn->TeleportTo(Location, Rotation);
 
-	if (UBRGlideComponent* Glide = Pawn->FindComponentByClass<UBRGlideComponent>())
+	// Add the glide component if the character Blueprint doesn't have one
+	UBRGlideComponent* Glide = Pawn->FindComponentByClass<UBRGlideComponent>();
+	if (!Glide)
 	{
-		Glide->StartGlide();
+		Glide = NewObject<UBRGlideComponent>(Pawn, TEXT("BRGlide"));
+		Glide->SetIsReplicated(true);
+		Glide->RegisterComponent();
 	}
+	Glide->StartGlide();
 }
 
 // ============================================================

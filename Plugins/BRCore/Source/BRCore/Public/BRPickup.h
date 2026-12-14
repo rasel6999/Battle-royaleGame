@@ -52,7 +52,8 @@ public:
 	int32 GetAmount() const;
 
 protected:
-	// Override in Blueprint: add the item to the pawn's inventory (Lyra nodes).
+	// Default: applies ItemData's PickupEffect (heals, armor...).
+	// Override in Blueprint for weapons/ammo: add the item to Lyra's inventory.
 	// Return true if it was taken, false if the pawn can't take it (full etc.).
 	UFUNCTION(BlueprintNativeEvent, Category = "BR|Pickup")
 	bool GiveToPawn(APawn* Pawn);
@@ -61,6 +62,10 @@ protected:
 	virtual void BeginPlay() override;
 
 private:
+	// Pickup sound for everyone nearby
+	UFUNCTION(NetMulticast, Unreliable)
+	void MulticastPlayPickupSound();
+
 	UFUNCTION()
 	void HandleOverlap(UPrimitiveComponent* OverlappedComp, AActor* OtherActor, UPrimitiveComponent* OtherComp,
 		int32 OtherBodyIndex, bool bFromSweep, const FHitResult& SweepResult);

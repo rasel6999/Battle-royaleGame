@@ -5,6 +5,8 @@
 #include "Engine/HitResult.h"
 #include "BRGlideComponent.generated.h"
 
+class UAudioComponent;
+
 // Slow, steerable fall for the drop at match start.
 // Add this to your player character Blueprint. Turns itself off on landing.
 UCLASS(ClassGroup = (BR), meta = (BlueprintSpawnableComponent))
@@ -53,6 +55,14 @@ private:
 	void HandleLanded(const FHitResult& Hit);
 
 	void ApplyGlide(bool bEnable);
+	void UpdateWindSound(bool bEnable);
+
+	UFUNCTION()
+	void RestartWindSound();
+
+	// Wind while falling, only on the gliding player's own machine
+	UPROPERTY(Transient)
+	TObjectPtr<UAudioComponent> WindSound;
 
 	UPROPERTY(ReplicatedUsing = OnRep_Gliding)
 	bool bGliding = false;

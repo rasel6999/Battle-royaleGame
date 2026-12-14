@@ -1,6 +1,9 @@
 #include "BRGlideComponent.h"
 
+#include "BRAudio.h"
+#include "Components/AudioComponent.h"
 #include "GameFramework/Character.h"
+#include "Kismet/GameplayStatics.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "Net/UnrealNetwork.h"
 
@@ -95,6 +98,43 @@ void UBRGlideComponent::ApplyGlide(bool bEnable)
 		Move->AirControl = SavedAirControl;
 	}
 	bGlideApplied = bEnable;
+	UpdateWindSound(bEnable);
+}
+
+void UBRGlideComponent::UpdateWindSound(bool bEnable)
+{
+	const APawn* Pawn = Cast<APawn>(GetOwner());
+	if (!bEnable || !Pawn || !Pawn->IsLocallyControlled())
+	{
+		if (WindSound)
+		{
+			WindSound->Stop();
+			WindSound->DestroyComponent();
+			WindSound = nullptr;
+		}
+		return;
+	}
+
+	if (!WindSound)
+	{
+		if (USoundBase* Sound = BRAudio::Get(BRAudio::WindLoop))
+		{
+			// bAutoDestroy off so we can replay it as a loop
+			WindSound = UGameplayStatics::SpawnSound2D(this, Sound, 0.7f, 1.f, 0.f, nullptr, false, false);
+			if (WindSound)
+			{
+				WindSound->OnAudioFinished.AddDynamic(this, &UBRGlideComponent::RestartWindSound);
+			}
+		}
+	}
+}
+
+void UBRGlideComponent::RestartWindSound()
+{
+	if (WindSound && bGlideApplied)
+	{
+		WindSound->Play();
+	}
 }
 
 void UBRGlideComponent::TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction)
