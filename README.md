@@ -2,7 +2,7 @@
 
 Nijer original 3D battle royale game, Unreal Engine 5 + Epic-er Lyra Starter Game base, prothome Android-er jonno.
 
-Ei repo-te ekhon ache **BRCore** plugin (C++): match flow, shrinking safe zone, loot spawn ar drop/glide. Lyra-r file ekhane nai, oigulo apni Epic theke download kore ei folder-e boshaben (nicher step).
+Ei repo-te ekhon ache **BRCore** plugin (C++): match flow, shrinking safe zone, loot spawn, drop/glide, item pickup, bot-er zone AI ar match HUD. Android settings [Docs/Android.md](Docs/Android.md)-e. Lyra-r file ekhane nai, oigulo apni Epic theke download kore ei folder-e boshaben (nicher step).
 
 > **Note:** Code cloud-e lekha, ekhono compile kora hoyni. Prothom build-e error asle error-er text ta din, fix kore debo.
 
@@ -16,6 +16,10 @@ Ei repo-te ekhon ache **BRCore** plugin (C++): match flow, shrinking safe zone, 
 | `BRSafeZone` | Stage-wise shrink hoya circle. Baire thakle damage (Lyra GAS damage effect ba normal damage). |
 | `BRLootPoint` | Map-e loot-er jayga mark kore. |
 | `BRGlideComponent` | Drop-er somoy dhire dhire pora ar steer kora. Mati chhuile nije bondho hoy. |
+| `BRItemData` | Ekta item-er data: naam, type, icon, mati-te mesh, koyta dibe, Lyra item definition. |
+| `BRPickup` | Mati-te pora item. Chhuile tule ney (server check kore). Blueprint-e Lyra inventory-te dey. |
+| `BTService_BRZone` | Bot-er Behavior Tree service: bot zone-er baire thakle notun circle-er dike douray. |
+| `BRHudWidget` | HUD: phase/countdown, koyjon baki, zone timer, "zone-er baire" warning, winner. |
 
 Sob class Blueprint theke config kora jay (Details panel-e `BR|...` category).
 
@@ -69,8 +73,21 @@ Repo **private** rakhben, karon Lyra-r content Epic-er.
 5. **Loot point:** `BRLootPoint` map-er building/rasta-y onek gula rakhun.
 6. **Player character:** Lyra hero Blueprint-er child banan (experience-er pawn data-te seta din):
    - `BRGlideComponent` add korun.
-   - Lyra Health component-er **On Death Started** event → `Switch Has Authority` (Authority) → `Get Actor Of Class (BRMatchManager)` → `Report Eliminated (Get Controller)`.
-7. **HUD:** Widget-e `BRMatchManager` → `Get Phase`, `Get Alive Count`, `Get Countdown Remaining`; `BRSafeZone` → `Get Phase Time Remaining`.
+   - Mara gele out: kichu korte hobe na. `BRMatchManager`-er `Eliminate When Pawn Lost` ✅ thakle pawn chole gelei player out (respawn off thakte hobe). Aro taratari chaile: Lyra Health component-er **On Death Started** → `Switch Has Authority` → `Get Actor Of Class (BRMatchManager)` → `Report Eliminated (Get Controller)`.
+7. **Item:** Content Browser → right click → Miscellaneous → Data Asset → `BRItemData`. Prottek item-er jonno ekta (jemon `DA_Rifle`, `DA_Ammo`, `DA_Medkit`). `Lyra Item Definition`-e Lyra-r item din (jemon `ID_Rifle`).
+8. **Pickup:** `BRPickup` theke Blueprint child banan (jemon `BP_Pickup_Rifle`), `Item Data` set korun. Blueprint-e **Give To Pawn** override:
+   - Pawn → `Get Controller` → `Get Component by Class (LyraInventoryManagerComponent)` → `Add Item Definition` (Item Data → Lyra Item Definition, `Get Amount`).
+   - Weapon hole `LyraQuickBarComponent` → `Add Item To Slot` o korun.
+   - Shesh-e **Return true**. Inventory full hole false.
+   - Reference-er jonno Lyra-r `B_WeaponSpawner` Blueprint dekhun, oikhane same kaj ache. Node-er naam version bhede ektu alada hote pare.
+   - Ei pickup Blueprint gula `BRMatchManager` → `Loot Table`-e din.
+9. **Bot:** Lyra-r bot Behavior Tree kholen (Content Browser-e `BT_` search).
+   - Tar Blackboard-e 2 ta key: `OutsideZone` (Bool), `ZoneTarget` (Vector).
+   - Root-er prothom Selector-e service **BR Zone Check** add korun, key duita select korun.
+   - Selector-er sobcheye baame ekta Sequence: Blackboard decorator `OutsideZone` **Is Set** (Observer aborts: Lower Priority) → **Move To** `ZoneTarget`.
+   - Bot-er jonno map-e **NavMeshBoundsVolume** lagbe.
+10. **HUD:** Widget Blueprint banan, parent class `BRHudWidget`. Text widget din ei naame (je gula lagbe): `PhaseText`, `AliveText`, `ZoneTimerText`, `WarningText`, `WinnerText`. Kono code lagbe na, nije update hoy. Experience-er UI-te add korun (Lyra-r `Add Widgets` action) ba BeginPlay-e `Create Widget` → `Add to Viewport`.
+11. **Android ar touch control:** [Docs/Android.md](Docs/Android.md) dekhun.
 
 ---
 
@@ -78,16 +95,18 @@ Repo **private** rakhben, karon Lyra-r content Epic-er.
 
 - PC-te: Play → Number of Players 2-3, Net Mode **Play As Listen Server**.
 - Taratari test-er jonno `Min Players To Start` = 1, ba Blueprint theke `Force Start Match`.
+- Bot diye test: Lyra-r experience-e bot count barian, tarpor bot-ra zone-er dike dourache kina dekhun.
 - Phone-e: Platforms menu → apnar phone → Launch. Graphics low, Lumen/Nanite off.
 
 ---
 
 ## Ekhono ja nai (porer kaj)
 
-- Touch control (joystick, fire, pickup)
-- Inventory UI (Lyra-r quickbar/inventory use hobe)
-- Nijer map, character, UI art
+- Upore-r Blueprint ar editor-er kaj (apnar PC-te)
+- Nijer map, character, weapon model, UI art
+- Inventory screen (Lyra-r quickbar diye shuru)
 - Dedicated server build (source engine lagbe)
+- Online matchmaking (Lyra-r EOS/session diye)
 
 ---
 

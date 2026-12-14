@@ -44,6 +44,13 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "BR|Match", meta = (ClampMin = "0"))
 	float DropDuration = 30.f;
 
+	// ---- Config: elimination ----
+
+	// Count a player as out when they no longer have a pawn (death destroyed it,
+	// or they left). Works with no Blueprint hook if respawn is off.
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "BR|Match")
+	bool bEliminateWhenPawnLost = true;
+
 	// ---- Config: loot ----
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "BR|Loot")

@@ -14,7 +14,11 @@ public class BRCore : ModuleRules
 			"GameplayAbilities",
 			"GameplayTags",
 			"GameplayTasks",
-			"NetCore"
+			"NetCore",
+			"AIModule",	// bot Behavior Tree service
+			"UMG",		// HUD widget
+			"Slate",
+			"SlateCore"
 		});
 	}
 }

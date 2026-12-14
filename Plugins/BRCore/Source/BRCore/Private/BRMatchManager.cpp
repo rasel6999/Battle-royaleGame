@@ -145,8 +145,12 @@ void ABRMatchManager::CheckEnd()
 		return;
 	}
 
-	// Drop anyone who left the game
-	AlivePlayers.RemoveAll([](const TWeakObjectPtr<AController>& C) { return !C.IsValid(); });
+	// Drop anyone who left the game, or lost their pawn (died) if that option is on
+	const bool bCheckPawn = bEliminateWhenPawnLost;
+	AlivePlayers.RemoveAll([bCheckPawn](const TWeakObjectPtr<AController>& C)
+	{
+		return !C.IsValid() || (bCheckPawn && !C->GetPawn());
+	});
 	SetAliveCount(AlivePlayers.Num());
 
 	if (AlivePlayers.Num() <= 1)

@@ -96,6 +96,10 @@ public:
 	UFUNCTION(BlueprintPure, Category = "BR|Zone")
 	bool IsInsideZone(const FVector& Location) const;
 
+	// True once the match started the zone
+	UFUNCTION(BlueprintPure, Category = "BR|Zone")
+	bool IsActive() const { return State.bActive; }
+
 	UFUNCTION(BlueprintPure, Category = "BR|Zone")
 	bool IsShrinking() const { return State.bShrinking; }
 

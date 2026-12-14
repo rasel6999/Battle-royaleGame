@@ -9,6 +9,17 @@ class AActor;
 // ============================================================
 // Match phases
 // ============================================================
+// What kind of item a pickup holds
+UENUM(BlueprintType)
+enum class EBRItemType : uint8
+{
+	Weapon,
+	Ammo,
+	Heal,
+	Armor,
+	Other
+};
+
 UENUM(BlueprintType)
 enum class EBRMatchPhase : uint8
 {
